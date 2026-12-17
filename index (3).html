@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Secret Vault</title>
+<style>
+  :root{
+    --bg:#14191f; --panel:#1d252e; --line:#33414f; --text:#e8e4da; --muted:#8d99a6;
+    --brass:#d6a84f; --ok:#6fcf97; --bad:#ef7b6c;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:Georgia,"Times New Roman",serif;line-height:1.55;padding:20px}
+  .wrap{max-width:560px;margin:0 auto}
+  h1{font-size:30px;margin:10px 0 4px;letter-spacing:.5px}
+  .sub{color:var(--muted);margin:0 0 22px;font-family:system-ui,sans-serif;font-size:14px}
+  .tabs{display:flex;gap:8px;margin-bottom:16px}
+  .tabs button{flex:1;padding:11px;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:8px;font:600 14px system-ui,sans-serif;cursor:pointer}
+  .tabs button.on{background:var(--brass);color:#1a1405;border-color:var(--brass)}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
+  label{display:block;margin:12px 0 5px;font:600 13px system-ui,sans-serif;color:var(--muted)}
+  input,textarea{width:100%;padding:11px;border-radius:8px;border:1px solid var(--line);background:#10151a;color:var(--text);font:16px system-ui,sans-serif}
+  textarea{min-height:120px;resize:vertical}
+  input[type=file]{padding:9px}
+  input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--brass);outline-offset:1px}
+  .row{display:flex;gap:10px}.row>*{flex:1}
+  .go{width:100%;margin-top:16px;padding:13px;border:0;border-radius:8px;background:var(--brass);color:#1a1405;font:700 16px system-ui,sans-serif;cursor:pointer}
+  .go:disabled{opacity:.6}
+  .msg{margin-top:12px;font:14px system-ui,sans-serif;min-height:20px}
+  .msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+  .item{border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px;background:#10151a}
+  .item h3{margin:0 0 2px;font-size:18px;word-break:break-word}
+  .meta{font:13px system-ui,sans-serif;color:var(--muted)}
+  form.open{display:flex;gap:8px;margin-top:8px}
+  form.open input{flex:1}
+  form.open button,.del,.small{padding:10px 14px;border:1px solid var(--line);background:transparent;color:var(--text);border-radius:8px;font:600 14px system-ui,sans-serif;cursor:pointer}
+  .del{color:var(--bad);margin-top:8px}
+  form.delForm{margin-top:10px}
+  .small{margin-top:8px;padding:7px 12px;font-size:13px}
+  .reveal{margin-top:10px;padding:12px;border-left:3px solid var(--brass);background:#171e26;border-radius:4px}
+  .reveal .txt{white-space:pre-wrap;word-break:break-word}
+  .reveal img{max-width:100%;border-radius:8px;margin-top:10px;display:block}
+  .reveal video,.reveal audio{max-width:100%;margin-top:10px;display:block}
+  .reveal a.file{display:block;margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;color:var(--brass);text-decoration:none;font:600 14px system-ui,sans-serif;word-break:break-word}
+  .picked{font:13px system-ui,sans-serif;color:var(--muted);margin-top:6px;word-break:break-word}
+  .empty{color:var(--muted);text-align:center;font-family:system-ui,sans-serif;padding:18px}
+  .gaterow{display:flex;gap:8px}
+  .gaterow input{flex:1}
+  .gatebtn{padding:10px 16px;border:0;border-radius:8px;background:var(--brass);color:#1a1405;font:700 14px system-ui,sans-serif;cursor:pointer}
+  .hide{display:none}
+
+  /* ---------- login screen ---------- */
+  #loginScreen{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:24px;background:#e7ebe3;font-family:Arial,sans-serif;overflow:auto}
+  #loginScreen.hide{display:none}
+  #loginForm{width:100%;max-width:350px;background:#f7f8f4;padding:32px 28px;border-radius:18px;border:1px solid #d3dacf;box-shadow:0 12px 30px rgba(0,0,0,.1);color:#2c3630}
+  #loginForm h2{margin:0 0 6px;font-size:26px;color:#2c3630;font-family:Georgia,serif}
+  #loginForm p{margin:0 0 20px;color:#78847b;font-size:14px}
+  #loginForm input{width:100%;padding:13px;margin:0 0 14px;border:1px solid #d3dacf;border-radius:10px;font-size:16px;background:#fff;color:#2c3630}
+  #loginForm input:focus{outline:none;border-color:#5f8368;box-shadow:none}
+  #loginForm .pw{position:relative}
+  #loginForm .pw input{padding-right:64px}
+  #loginForm #showPw{position:absolute;right:6px;top:6px;width:auto;margin:0;padding:8px 10px;background:transparent;color:#4a6a52;border:0;font:600 13px Arial,sans-serif;cursor:pointer}
+  #loginForm .loginBtn{width:100%;padding:13px;border:0;border-radius:10px;background:#5f8368;color:#fff;font-size:16px;cursor:pointer}
+  #loginForm .loginBtn:hover{background:#4a6a52}
+  #loginMsg{margin-top:12px;text-align:center;font-size:14px;color:#b4584b;min-height:20px}
+</style>
+</head>
+<body>
+<div id="loginScreen">
+  <form id="loginForm">
+    <h2>Welcome back</h2>
+    <p>Log in to continue</p>
+    <input type="text" id="loginUser" placeholder="Username" autocomplete="username">
+    <div class="pw">
+      <input type="password" id="loginPass" placeholder="Password" autocomplete="current-password" enterkeyhint="go">
+      <button type="button" id="showPw">Show</button>
+    </div>
+    <button type="submit" class="loginBtn">Log in</button>
+    <div id="loginMsg"></div>
+  </form>
+</div>
+
+<div class="wrap hide" id="app">
+  <h1>My Secret Vault</h1>
+  <p class="sub">Lock text, photos, videos and files. Open them later with your secret code.</p>
+
+  <div class="tabs">
+    <button id="tabHide" type="button" class="on">Hide something</button>
+    <button id="tabView" type="button">My vault</button>
+  </div>
+
+  <!-- HIDE -->
+  <div id="viewHide" class="panel">
+    <form id="hideGate">
+      <label for="gateCode">Kuch bhi add karne ke liye code daalo</label>
+      <div class="gaterow">
+        <input id="gateCode" type="password" enterkeyhint="go" autocomplete="off" placeholder="Add code">
+        <button type="submit" class="gatebtn">Unlock</button>
+      </div>
+      <div class="msg" id="msgGate"></div>
+    </form>
+    <div id="hideForm" class="hide">
+    <label for="title">Title (this stays visible)</label>
+    <input id="title" maxlength="60" placeholder="e.g. Goals for next year">
+
+    <label for="text">Your thoughts (optional)</label>
+    <textarea id="text" placeholder="Write anything here..."></textarea>
+
+    <label for="files">Add photos, videos, PDF or any file (optional)</label>
+    <input id="files" type="file" multiple>
+    <div class="picked" id="picked"></div>
+
+    <div class="row">
+      <div>
+        <label for="code">Secret code</label>
+        <input id="code" type="password" placeholder="Min 4 characters">
+      </div>
+      <div>
+        <label for="code2">Repeat code</label>
+        <input id="code2" type="password" placeholder="Same code">
+      </div>
+    </div>
+    <button class="go" id="lockBtn" type="button">Lock it</button>
+    <div class="msg" id="msgHide"></div>
+    <button class="small" id="relock" type="button">Lock this page again</button>
+    </div>
+  </div>
+
+  <!-- VAULT -->
+  <div id="viewVault" class="hide">
+    <div id="list"></div>
+  </div>
+</div>
+
+<script>
+const DELETE_HASH = "efce7468a6a27444182e03a9ad703c63c3b44ef79be815c931c99ca7a44b315b"; // delete code ka hash (code page me saaf nahi likha)
+async function okCode(v){
+  const hex = [...new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode("vault-delete:" + v)))]
+    .map(x => x.toString(16).padStart(2,"0")).join("");
+  return hex === DELETE_HASH;
+}
+let canAdd = false;
+const MAX_TOTAL = 150 * 1024 * 1024; // 150 MB per locked item
+const $ = id => document.getElementById(id);
+const enc = new TextEncoder(), dec = new TextDecoder();
+
+/* ---------- storage (IndexedDB, handles big files) ---------- */
+function openDB(){
+  return new Promise((res, rej) => {
+    const r = indexedDB.open("secret_vault_db", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("items", {keyPath:"id"});
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+async function tx(mode, fn){
+  const db = await openDB();
+  return new Promise((res, rej) => {
+    const t = db.transaction("items", mode), s = t.objectStore("items");
+    const req = fn(s);
+    t.oncomplete = () => res(req && req.result);
+    t.onerror = () => rej(t.error);
+    t.onabort = () => rej(t.error);
+  });
+}
+const dbAll = () => tx("readonly", s => s.getAll());
+const dbPut = it => tx("readwrite", s => s.put(it));
+const dbDel = id => tx("readwrite", s => s.delete(id));
+
+/* ---------- crypto ---------- */
+async function deriveKey(code, salt){
+  const base = await crypto.subtle.importKey("raw", enc.encode(code), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey(
+    {name:"PBKDF2", salt, iterations:200000, hash:"SHA-256"},
+    base, {name:"AES-GCM", length:256}, false, ["encrypt","decrypt"]
+  );
+}
+async function seal(key, bytes){
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const data = await crypto.subtle.encrypt({name:"AES-GCM", iv}, key, bytes);
+  return {iv, data};
+}
+const unseal = (key, p) => crypto.subtle.decrypt({name:"AES-GCM", iv:p.iv}, key, p.data);
+
+/* ---------- migrate old text-only items (v1, localStorage) ---------- */
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function migrate(){
+  const OLD = "secret_vault_items_v1";
+  let old; try{ old = JSON.parse(localStorage.getItem(OLD)); }catch(e){}
+  if(!old || !old.length) return;
+  for(const o of old){
+    await dbPut({id:o.id, title:o.title, created:o.created,
+      salt:unb64(o.salt), text:{iv:unb64(o.iv), data:unb64(o.data).buffer}, files:[]});
+  }
+  localStorage.removeItem(OLD);
+}
+
+/* ---------- helpers ---------- */
+function say(el, text, cls){ el.textContent = text; el.className = "msg " + (cls||""); }
+function fmt(ts){ return new Date(ts).toLocaleString([], {dateStyle:"medium", timeStyle:"short"}); }
+function size(n){ return n > 1048576 ? (n/1048576).toFixed(1)+" MB" : Math.max(1,Math.round(n/1024))+" KB"; }
+
+
+$("files").onchange = () => {
+  const f = [...$("files").files];
+  $("picked").textContent = f.length
+    ? f.length + " file(s): " + f.map(x => x.name + " (" + size(x.size) + ")").join(", ")
+    : "";
+};
+
+/* ---------- tabs ---------- */
+function show(which){
+  $("viewHide").classList.toggle("hide", which!=="hide");
+  $("viewVault").classList.toggle("hide", which!=="vault");
+  $("tabHide").classList.toggle("on", which==="hide");
+  $("tabView").classList.toggle("on", which==="vault");
+  if(which==="vault") render();
+}
+$("tabHide").onclick = () => show("hide");
+$("tabView").onclick = () => show("vault");
+
+/* ---------- add gate ---------- */
+function setGate(open){
+  canAdd = open;
+  $("hideGate").classList.toggle("hide", open);
+  $("hideForm").classList.toggle("hide", !open);
+  $("gateCode").value = "";
+  say($("msgGate"), "", "");
+}
+$("hideGate").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  if(!window.crypto || !crypto.subtle) return say($("msgGate"), "Chrome ya Firefox me open karo.", "bad");
+  if(await okCode($("gateCode").value)) setGate(true);
+  else say($("msgGate"), "Galat code.", "bad");
+});
+$("relock").onclick = () => setGate(false);
+
+/* ---------- lock ---------- */
+$("lockBtn").onclick = async () => {
+  const msg = $("msgHide"), btn = $("lockBtn");
+  if(!canAdd){ setGate(false); return; }
+  const title = $("title").value.trim() || "Untitled";
+  const text = $("text").value;
+  const files = [...$("files").files];
+  const code = $("code").value, code2 = $("code2").value;
+  const total = files.reduce((a,f) => a + f.size, 0);
+
+  if(!window.crypto || !crypto.subtle) return say(msg, "Is page ko Chrome ya Firefox me open karo (secure browser chahiye).", "bad");
+  if(!text.trim() && !files.length) return say(msg, "Kuch likho ya koi file chuno.", "bad");
+  if(total > MAX_TOTAL) return say(msg, "Files bahut badi hain (max 150 MB ek item me).", "bad");
+  if(code.length < 4) return say(msg, "Code kam se kam 4 characters ka rakho.", "bad");
+  if(code !== code2) return say(msg, "Dono code match nahi kar rahe.", "bad");
+
+  btn.disabled = true;
+  say(msg, "Locking... badi files me time lag sakta hai.", "");
+  try{
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const key = await deriveKey(code, salt);
+    const item = {id:Date.now(), title, created:Date.now(), salt, text:null, files:[]};
+    if(text.trim()) item.text = await seal(key, enc.encode(text));
+    for(const f of files){
+      const meta = await seal(key, enc.encode(JSON.stringify({name:f.name, type:f.type, size:f.size})));
+      const body = await seal(key, await f.arrayBuffer());
+      item.files.push({meta, body});
+    }
+    await dbPut(item);
+    $("title").value = ""; $("text").value = ""; $("files").value = "";
+    $("picked").textContent = ""; $("code").value = ""; $("code2").value = "";
+    say(msg, "Lock ho gaya. Ab code se kabhi bhi khol sakte ho.", "ok");
+  }catch(e){
+    say(msg, "Save nahi hua: " + (e.message || e.name) + ". Storage full ho sakta hai.", "bad");
+  }
+  btn.disabled = false;
+};
+
+/* ---------- vault list ---------- */
+async function render(){
+  const items = (await dbAll()).sort((a,b) => b.created - a.created), list = $("list");
+  list.innerHTML = "";
+  if(!items.length){
+    list.innerHTML = '<div class="panel empty">Abhi kuch nahi hai. Pehli cheez hide karo.</div>';
+    return;
+  }
+  items.forEach(it => {
+    const div = document.createElement("div");
+    div.className = "item";
+    const parts = [];
+    if(it.text) parts.push("text");
+    if(it.files.length) parts.push(it.files.length + " file(s)");
+    div.innerHTML =
+      '<h3></h3><div class="meta">Locked on ' + fmt(it.created) + ' &middot; ' + parts.join(" + ") + '</div>' +
+      '<form class="open"><input type="password" enterkeyhint="go" autocomplete="off" placeholder="Secret code">' +
+      '<button type="submit">Open</button></form>' +
+      '<div class="msg"></div><div class="reveal hide"></div>' +
+      '<button class="del" type="button">Delete</button>';
+    div.querySelector("h3").textContent = it.title;
+    const form = div.querySelector("form"), input = div.querySelector("input");
+    const msg = div.querySelector(".msg"), box = div.querySelector(".reveal");
+
+    form.addEventListener("submit", async ev => {
+      ev.preventDefault();
+      if(!input.value) return say(msg, "Pehle code daalo.", "bad");
+      say(msg, "Opening...", "");
+      try{
+        const key = await deriveKey(input.value, it.salt);
+        box.innerHTML = "";
+        if(it.text){
+          const p = document.createElement("div"); p.className = "txt";
+          p.textContent = dec.decode(await unseal(key, it.text));
+          box.appendChild(p);
+        }
+        for(const f of it.files){
+          const m = JSON.parse(dec.decode(await unseal(key, f.meta)));
+          const blob = new Blob([await unseal(key, f.body)], {type:m.type || "application/octet-stream"});
+          const url = URL.createObjectURL(blob);
+          if(m.type.startsWith("image/")){
+            const img = document.createElement("img"); img.src = url; img.alt = m.name; box.appendChild(img);
+          }else if(m.type.startsWith("video/")){
+            const v = document.createElement("video"); v.src = url; v.controls = true; box.appendChild(v);
+          }else if(m.type.startsWith("audio/")){
+            const a = document.createElement("audio"); a.src = url; a.controls = true; box.appendChild(a);
+          }
+          const a = document.createElement("a");
+          a.className = "file"; a.href = url; a.download = m.name;
+          a.textContent = "Download: " + m.name + " (" + size(m.size) + ")";
+          box.appendChild(a);
+        }
+        box.classList.remove("hide");
+        say(msg, "Unlocked.", "ok");
+        input.value = "";
+        if(!div.querySelector(".closeBtn")){
+          const c = document.createElement("button");
+          c.type = "button"; c.className = "small closeBtn"; c.textContent = "Hide again";
+          c.onclick = () => { box.innerHTML = ""; box.classList.add("hide"); c.remove(); say(msg, "", ""); };
+          box.after(c);
+        }
+      }catch(e){
+        box.classList.add("hide");
+        say(msg, e.name === "OperationError" ? "Galat code. Dobara try karo." : "Error: " + (e.message || e.name), "bad");
+      }
+    });
+
+    const del = div.querySelector(".del");
+    del.onclick = () => {
+      if(div.querySelector(".delForm")) return;
+      const f = document.createElement("form");
+      f.className = "open delForm";
+      f.innerHTML = '<input type="password" enterkeyhint="go" autocomplete="off" placeholder="Delete code">' +
+                    '<button type="submit">Confirm</button><button type="button" class="cancel">Cancel</button>';
+      del.after(f);
+      const inp = f.querySelector("input"); inp.focus();
+      f.querySelector(".cancel").onclick = () => { f.remove(); say(msg, "", ""); };
+      f.addEventListener("submit", async ev => {
+        ev.preventDefault();
+        if(!inp.value) return say(msg, "Delete ke liye code daalo.", "bad");
+        if(!(await okCode(inp.value))) return say(msg, "Galat code. Delete nahi hua.", "bad");
+        try{ await dbDel(it.id); render(); }
+        catch(e){ say(msg, "Delete nahi hua: " + (e.message || e.name), "bad"); }
+      });
+    };
+    list.appendChild(div);
+  });
+}
+
+/* ---------- login ---------- */
+var USERNAME = "yash";
+var PASSWORD = "yash3421";   // <- yahan apna password likho
+
+$("loginForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  var u = $("loginUser").value.trim(), p = $("loginPass").value;
+  if(u.toLowerCase() === USERNAME.toLowerCase() && p === PASSWORD){
+    $("loginScreen").classList.add("hide");
+    $("app").classList.remove("hide");
+    $("loginPass").value = ""; $("loginMsg").textContent = "";
+  }else{
+    $("loginMsg").textContent = "Wrong username or password";
+  }
+});
+$("showPw").onclick = function(){
+  var pw = $("loginPass"), show = pw.type === "password";
+  pw.type = show ? "text" : "password";
+  $("showPw").textContent = show ? "Hide" : "Show";
+};
+$("loginUser").focus();
+
+migrate().catch(()=>{});
+</script>
+</body>
+</html>
