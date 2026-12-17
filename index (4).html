@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sole House | Shoes for every step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eceef1; --card:#ffffff; --ink:#16181d; --muted:#6b7280; --line:#d9dce2;
+    --accent:#2f4bff; --accent-dark:#2338d4; --ok:#1f9d63;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;line-height:1.5}
+  h1,h2,h3{font-family:"Archivo Black",Impact,sans-serif;font-weight:400;margin:0;letter-spacing:-.5px}
+  button{font-family:inherit;cursor:pointer}
+  a{color:inherit}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+
+  /* header */
+  header{position:sticky;top:0;z-index:20;background:rgba(236,238,241,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .bar{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .brand{font:22px "Archivo Black",Impact,sans-serif;text-decoration:none;letter-spacing:-.5px}
+  .nav{display:flex;gap:22px;font-size:14.5px;font-weight:500}
+  .nav a{text-decoration:none;color:var(--muted)}
+  .nav a:hover{color:var(--ink)}
+  .cartbtn{display:flex;align-items:center;gap:8px;border:1px solid var(--ink);background:var(--ink);color:#fff;padding:9px 16px;border-radius:30px;font-weight:600;font-size:14px}
+  .cartbtn span{background:#fff;color:var(--ink);border-radius:20px;min-width:22px;padding:0 6px;font-size:12.5px;line-height:22px;text-align:center}
+
+  /* hero */
+  .hero{padding:56px 0 40px;display:grid;grid-template-columns:1.1fr 1fr;gap:30px;align-items:center}
+  .hero h1{font-size:clamp(40px,7vw,76px);line-height:.98}
+  .hero p{max-width:420px;color:var(--muted);font-size:17px;margin:18px 0 26px}
+  .cta{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;padding:14px 28px;border-radius:30px;font-weight:600}
+  .cta:hover{background:var(--accent-dark)}
+  .heroimg{background:var(--accent);border-radius:28px;padding:30px 20px;transform:rotate(-2deg)}
+  .heroimg svg{width:100%;height:auto;transform:rotate(-6deg)}
+  .perks{display:flex;gap:26px;flex-wrap:wrap;padding:18px 0 34px;color:var(--muted);font-size:14px}
+  .perks b{color:var(--ink)}
+
+  /* products */
+  .head{display:flex;align-items:end;justify-content:space-between;flex-wrap:wrap;gap:14px;margin:20px 0 18px}
+  .head h2{font-size:34px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{border:1px solid var(--line);background:var(--card);padding:8px 16px;border-radius:30px;font-size:14px;font-weight:500;color:var(--ink)}
+  .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:18px;padding-bottom:60px}
+  .p{background:var(--card);border-radius:18px;overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column}
+  .tile{padding:26px 18px 14px;position:relative}
+  .tile svg{width:100%;height:auto;display:block;transition:transform .25s}
+  .p:hover .tile svg{transform:translateY(-4px) rotate(-3deg)}
+  .tag{position:absolute;top:12px;left:12px;background:var(--ink);color:#fff;font-size:12px;font-weight:600;padding:3px 10px;border-radius:20px}
+  .info{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+  .info h3{font-size:17px}
+  .cat{color:var(--muted);font-size:13px}
+  .price{font-weight:600;font-size:17px}
+  .price s{color:var(--muted);font-weight:400;font-size:14px;margin-left:6px}
+  .buy{display:flex;gap:8px;margin-top:auto}
+  .buy select{flex:0 0 78px;padding:10px 8px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:14px}
+  .buy button{flex:1;border:0;background:var(--accent);color:#fff;border-radius:10px;font-weight:600;font-size:14px;padding:10px}
+  .buy button:hover{background:var(--accent-dark)}
+
+  /* cart drawer */
+  .shade{position:fixed;inset:0;background:rgba(10,12,16,.45);opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
+  .shade.on{opacity:1;pointer-events:auto}
+  .drawer{position:fixed;top:0;right:0;height:100%;width:min(400px,100%);background:#fff;z-index:50;transform:translateX(100%);transition:transform .25s;display:flex;flex-direction:column}
+  .drawer.on{transform:none}
+  .dh{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;border-bottom:1px solid var(--line)}
+  .dh h3{font-size:20px}
+  .x{border:0;background:transparent;font-size:26px;line-height:1;color:var(--muted)}
+  .items{flex:1;overflow:auto;padding:8px 20px}
+  .row{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center}
+  .thumb{width:64px;height:64px;border-radius:12px;display:grid;place-items:center;flex:0 0 64px;padding:6px}
+  .row .t{flex:1;font-size:14px}
+  .row .t b{display:block;font-size:15px}
+  .qty{display:flex;align-items:center;gap:8px;margin-top:6px}
+  .qty button{width:26px;height:26px;border:1px solid var(--line);background:#fff;border-radius:8px;font-size:15px;line-height:1}
+  .rm{border:0;background:transparent;color:#c0392b;font-size:13px}
+  .empty{color:var(--muted);text-align:center;padding:50px 10px}
+  .df{padding:18px 20px;border-top:1px solid var(--line)}
+  .tot{display:flex;justify-content:space-between;font-weight:600;font-size:18px;margin-bottom:12px}
+  .order{display:block;width:100%;text-align:center;text-decoration:none;background:var(--ok);color:#fff;padding:14px;border-radius:12px;font-weight:600}
+  .order.off{background:#b9bec7;pointer-events:none}
+
+  footer{background:var(--ink);color:#c9ccd3;padding:34px 0;font-size:14px}
+  footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px}
+  footer b{color:#fff;font-family:"Archivo Black",Impact,sans-serif;font-weight:400;font-size:18px}
+
+  @media(max-width:760px){
+    .hero{grid-template-columns:1fr;padding-top:34px}
+    .nav{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="#top" id="top">Sole House</a>
+    <nav class="nav">
+      <a href="#shop">Shop</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <button class="cartbtn" id="openCart">Cart <span id="count">0</span></button>
+  </div>
+</header>
+
+<main>
+  <section class="wrap hero">
+    <div>
+      <h1>Walk like you mean it.</h1>
+      <p>Sneakers, running shoes, formals and sandals. Comfortable pairs at honest prices.</p>
+      <a class="cta" href="#shop">Shop shoes</a>
+    </div>
+    <div class="heroimg" id="heroShoe"></div>
+  </section>
+
+  <div class="wrap perks" id="about">
+    <div><b>Free delivery</b> on orders above ₹1999</div>
+    <div><b>7-day</b> easy exchange</div>
+    <div><b>Cash on delivery</b> available</div>
+  </div>
+
+  <section class="wrap" id="shop">
+    <div class="head">
+      <h2>Our shoes</h2>
+      <div class="chips" id="chips"></div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+</main>
+
+<footer id="contact">
+  <div class="wrap">
+    <div><b>Sole House</b><br>Quality footwear for everyone.</div>
+    <div>Order on WhatsApp from your cart.<br>Open daily, 10 AM to 9 PM.</div>
+  </div>
+</footer>
+
+<div class="shade" id="shade"></div>
+<aside class="drawer" id="drawer" aria-label="Cart">
+  <div class="dh"><h3>Your cart</h3><button class="x" id="closeCart" aria-label="Close cart">&times;</button></div>
+  <div class="items" id="items"></div>
+  <div class="df">
+    <div class="tot"><span>Total</span><span id="total">₹0</span></div>
+    <a class="order off" id="order" href="#" target="_blank" rel="noopener">Order on WhatsApp</a>
+  </div>
+</aside>
+
+<script>
+  /* ---- CHANGE THESE ---- */
+  const STORE_NAME = "Sole House";
+  const WHATSAPP = "91XXXXXXXXXX";   // apna WhatsApp number, country code ke saath (jaise 919876543210)
+
+  const PRODUCTS = [
+    {id:1, name:"Air Stride",    cat:"Sneakers", price:2499, old:3299, c1:"#ffffff", c2:"#2f4bff", type:"sneaker", tag:"Bestseller"},
+    {id:2, name:"Street Mono",   cat:"Sneakers", price:2199, old:0,    c1:"#16181d", c2:"#ffffff", type:"sneaker"},
+    {id:3, name:"Cloud Runner",  cat:"Running",  price:2999, old:3799, c1:"#ff6b4a", c2:"#ffffff", type:"sneaker", tag:"New"},
+    {id:4, name:"Sprint Pro",    cat:"Running",  price:3299, old:0,    c1:"#1f9d63", c2:"#16181d", type:"sneaker"},
+    {id:5, name:"Court Classic", cat:"Sneakers", price:1999, old:2499, c1:"#e9e4d8", c2:"#a0693b", type:"sneaker"},
+    {id:6, name:"Oxford Black",  cat:"Formal",   price:3499, old:0,    c1:"#1b1b1f", c2:"#3a3a44", type:"formal"},
+    {id:7, name:"Derby Brown",   cat:"Formal",   price:3199, old:3999, c1:"#8a5a35", c2:"#5e3b1f", type:"formal"},
+    {id:8, name:"Beach Slide",   cat:"Sandals",  price:799,  old:999,  c1:"#2f4bff", c2:"#dfe4ff", type:"sandal"},
+    {id:9, name:"Trail Strap",   cat:"Sandals",  price:1299, old:0,    c1:"#3d4a3a", c2:"#c8d3c1", type:"sandal"},
+    {id:10,name:"Night Run",     cat:"Running",  price:3099, old:0,    c1:"#2a2e3b", c2:"#ffd23f", type:"sneaker", tag:"New"}
+  ];
+
+  /* ---- shoe drawings (no images needed) ---- */
+  function shoeSVG(p){
+    const a = p.c1, b = p.c2, line = "#16181d";
+    if(p.type === "formal"){
+      return `<svg viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M14 84 Q14 74 28 74 L200 74 Q214 74 212 86 Q210 94 198 94 L28 94 Q14 94 14 84Z" fill="${b}"/>
+        <path d="M26 74 C26 48 34 34 52 32 C70 30 78 46 100 52 C130 60 178 58 206 74 Z" fill="${a}" stroke="${line}" stroke-width="2"/>
+        <path d="M90 52 C108 60 130 62 150 62" stroke="#fff" stroke-opacity=".35" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M60 36 L84 46 M70 34 L92 44" stroke="${line}" stroke-opacity=".6" stroke-width="2" stroke-linecap="round"/>
+      </svg>`;
+    }
+    if(p.type === "sandal"){
+      return `<svg viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M12 82 Q12 68 34 68 L186 68 Q212 68 208 84 Q204 96 184 96 L34 96 Q12 96 12 82Z" fill="${b}" stroke="${line}" stroke-width="2"/>
+        <path d="M60 68 Q82 28 108 68" fill="none" stroke="${a}" stroke-width="14" stroke-linecap="round"/>
+        <path d="M118 68 Q142 36 170 68" fill="none" stroke="${a}" stroke-width="14" stroke-linecap="round"/>
+        <path d="M60 68 Q82 28 108 68 M118 68 Q142 36 170 68" fill="none" stroke="${line}" stroke-opacity=".25" stroke-width="2"/>
+      </svg>`;
+    }
+    return `<svg viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M10 82 Q10 70 28 70 L194 70 Q214 70 212 86 Q210 98 192 98 L28 98 Q10 98 10 82Z" fill="#fff" stroke="${line}" stroke-width="2"/>
+      <path d="M14 88 L208 88" stroke="${line}" stroke-opacity=".18" stroke-width="2"/>
+      <path d="M24 70 C22 46 30 24 52 22 C68 21 76 38 96 48 C124 60 176 56 204 70 Z" fill="${a}" stroke="${line}" stroke-width="2"/>
+      <path d="M150 62 C170 58 190 62 204 70 L150 70 Z" fill="${b}"/>
+      <path d="M72 38 L92 46 M82 33 L102 42 M92 29 L112 38" stroke="${line}" stroke-width="2.5" stroke-linecap="round" stroke-opacity=".7"/>
+      <path d="M34 62 C52 50 70 56 84 66" stroke="${b}" stroke-width="5" fill="none" stroke-linecap="round"/>
+    </svg>`;
+  }
+
+  const $ = id => document.getElementById(id);
+  const rupee = n => "₹" + n.toLocaleString("en-IN");
+  let filter = "All";
+  let cart = [];
+  try{ cart = JSON.parse(localStorage.getItem("sole_cart")) || []; }catch(e){}
+
+  /* hero shoe */
+  $("heroShoe").innerHTML = shoeSVG({type:"sneaker", c1:"#ffffff", c2:"#ff6b4a"});
+
+  /* filters */
+  const cats = ["All", ...new Set(PRODUCTS.map(p => p.cat))];
+  $("chips").innerHTML = cats.map(c => `<button class="chip${c===filter?" on":""}" data-c="${c}">${c}</button>`).join("");
+  $("chips").onclick = e => {
+    const c = e.target.dataset.c; if(!c) return;
+    filter = c;
+    document.querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x.dataset.c === c));
+    renderGrid();
+  };
+
+  /* grid */
+  function renderGrid(){
+    const list = PRODUCTS.filter(p => filter === "All" || p.cat === filter);
+    $("grid").innerHTML = list.map(p => `
+      <article class="p">
+        <div class="tile" style="background:${p.type==="formal"?"#f3efe8":p.type==="sandal"?"#eef1ff":"#f1f3f6"}">
+          ${p.tag ? `<span class="tag">${p.tag}</span>` : ""}
+          ${shoeSVG(p)}
+        </div>
+        <div class="info">
+          <h3>${p.name}</h3>
+          <div class="cat">${p.cat}</div>
+          <div class="price">${rupee(p.price)}${p.old ? `<s>${rupee(p.old)}</s>` : ""}</div>
+          <div class="buy">
+            <select id="size${p.id}" aria-label="Size">
+              ${[6,7,8,9,10,11].map(s => `<option value="${s}">UK ${s}</option>`).join("")}
+            </select>
+            <button data-add="${p.id}">Add to cart</button>
+          </div>
+        </div>
+      </article>`).join("");
+  }
+  $("grid").onclick = e => {
+    const id = e.target.dataset.add; if(!id) return;
+    const p = PRODUCTS.find(x => x.id == id);
+    const size = $("size" + id).value;
+    const hit = cart.find(x => x.id == id && x.size == size);
+    if(hit) hit.qty++; else cart.push({id:+id, size, qty:1});
+    saveCart(); renderCart(); openCart();
+  };
+
+  /* cart */
+  function saveCart(){ try{ localStorage.setItem("sole_cart", JSON.stringify(cart)); }catch(e){} }
+  function renderCart(){
+    const n = cart.reduce((a,x) => a + x.qty, 0);
+    $("count").textContent = n;
+    if(!cart.length){
+      $("items").innerHTML = `<div class="empty">Your cart is empty.<br>Add a pair you like.</div>`;
+      $("total").textContent = rupee(0);
+      $("order").classList.add("off"); $("order").removeAttribute("href");
+      return;
+    }
+    let total = 0, lines = [];
+    $("items").innerHTML = cart.map((x, i) => {
+      const p = PRODUCTS.find(q => q.id === x.id);
+      total += p.price * x.qty;
+      lines.push(`${x.qty} x ${p.name} (UK ${x.size}) - ${rupee(p.price * x.qty)}`);
+      return `<div class="row">
+        <div class="thumb" style="background:#f1f3f6">${shoeSVG(p)}</div>
+        <div class="t"><b>${p.name}</b>UK ${x.size} &middot; ${rupee(p.price)}
+          <div class="qty">
+            <button data-q="${i}" data-d="-1" aria-label="Less">&minus;</button>${x.qty}
+            <button data-q="${i}" data-d="1" aria-label="More">+</button>
+          </div></div>
+        <button class="rm" data-r="${i}">Remove</button>
+      </div>`;
+    }).join("");
+    $("total").textContent = rupee(total);
+    const text = `Hi ${STORE_NAME}, I want to order:\n${lines.join("\n")}\nTotal: ${rupee(total)}`;
+    $("order").classList.remove("off");
+    $("order").href = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(text);
+  }
+  $("items").onclick = e => {
+    const q = e.target.dataset.q, r = e.target.dataset.r;
+    if(q !== undefined){
+      cart[q].qty += +e.target.dataset.d;
+      if(cart[q].qty <= 0) cart.splice(q, 1);
+    }else if(r !== undefined){
+      cart.splice(r, 1);
+    }else return;
+    saveCart(); renderCart();
+  };
+  function openCart(){ $("drawer").classList.add("on"); $("shade").classList.add("on"); }
+  function closeCart(){ $("drawer").classList.remove("on"); $("shade").classList.remove("on"); }
+  $("openCart").onclick = openCart;
+  $("closeCart").onclick = closeCart;
+  $("shade").onclick = closeCart;
+  document.addEventListener("keydown", e => { if(e.key === "Escape") closeCart(); });
+
+  renderGrid();
+  renderCart();
+</script>
+</body>
+</html>
